@@ -22,7 +22,7 @@
     name: (value) => (value.trim() ? '' : 'Enter your name.'),
     email: (value) => {
       if (!value.trim()) return 'Enter your email address.';
-      return /^\S+@\S+\.\S+$/.test(value.trim()) ? '' : 'Enter a full email address, like nama@example.com.';
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? '' : 'Enter a full email address, like nama@example.com.';
     },
     password: (value) => {
       if (!value) return 'Enter a password.';

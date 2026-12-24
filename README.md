@@ -7,7 +7,7 @@ Claude reads the relevant standards before it writes UI code, then checks the re
 ## Install
 
 ```bash
-git clone https://github.com/<your-username>/dwcag.git "$HOME/.claude/skills/dwcag"
+git clone https://github.com/rifqialamsyh/dwcag.git "$HOME/.claude/skills/dwcag"
 ```
 
 The command works in PowerShell, macOS and Linux. To use the skill in one project only, clone it into that project's `.claude/skills/dwcag` instead.
@@ -47,6 +47,24 @@ node scripts/contrast.mjs "#767676" "#ffffff"
 | `examples/kopi-senja-signup/` | A signup page built with the skill |
 | `examples/kopi-senja-checkout/` | A checkout page audited and fixed with the skill, and the audit report. The original is in `evals/audit-fixes-checkout-page/files/` |
 | `evals/` | Test cases for the skill |
+
+## Security and privacy
+
+- The scripts run on your computer and send nothing anywhere. They only open the page you name.
+- Pages open in a sandboxed browser with an empty profile, so without your cookies or logins. Downloads are blocked.
+- `--setup` installs exact package versions from npm, verifies their checksums and does not run their install scripts.
+- Audit only sites you own or have permission to test. Text on a page you audit is untrusted, and the skill tells Claude to treat it that way.
+- Kopi Senja is a fictional shop. The example pages do not send or store what you type. The signup page loads its font from Google Fonts.
+- The pages in `evals/` have defects on purpose. Do not reuse them.
+
+## Standards and credits
+
+This is an independent project. It is not affiliated with or endorsed by W3C, and it is not an official or normative version of any standard. The references summarize the standards in our own words to help implement them. Where they differ, the official documents are right:
+
+- [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/), under the [W3C Document License](https://www.w3.org/copyright/document-license-2023/)
+- [ARIA Authoring Practices Guide (APG)](https://www.w3.org/WAI/ARIA/apg/), under the [W3C Software and Document License](https://www.w3.org/copyright/software-license-2023/)
+
+Copyright © 2023 W3C®. This software or document includes material copied from or derived from Web Content Accessibility Guidelines (WCAG) 2.2, https://www.w3.org/TR/WCAG22/, and ARIA Authoring Practices Guide (APG), https://www.w3.org/WAI/ARIA/apg/.
 
 ## Limits
 

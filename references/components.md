@@ -4,6 +4,8 @@ How common components should behave. Read the entries you need. Behavior follows
 
 **First choice: a native element.** It brings role, focus, keyboard and state. **Second: the project's existing component library** (Radix, Headless UI, React Aria, MUI and similar handle most of this). **Last: custom ARIA**, and then all of the behavior is yours to build. A wrong ARIA role is worse than none, because it promises behavior that is not there.
 
+Copyright © 2023 W3C®. This software or document includes material copied from or derived from ARIA Authoring Practices Guide (APG), https://www.w3.org/WAI/ARIA/apg/.
+
 ## Contents
 Button or link · Icon button · Form field · Checkbox, radio, switch · Dialog · Accordion · Tabs · Menu and navigation dropdown · Combobox · Tooltip · Toast and status · Data table · Carousel · Skip link · Cards · Route changes · Loading · Framework notes
 

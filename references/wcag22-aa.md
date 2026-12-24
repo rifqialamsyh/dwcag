@@ -4,6 +4,8 @@ All 55 criteria, grouped by the part of the interface they affect. Read the grou
 
 Tags: **[auto]** the audit script or axe usually catches it. **[part]** a tool catches some cases, so check the rest yourself. **[manual]** only a person or a careful read of the code finds it.
 
+Unofficial summary, not a replacement for the standard. Copyright © 2023 W3C®. This software or document includes material copied from or derived from Web Content Accessibility Guidelines (WCAG) 2.2, https://www.w3.org/TR/WCAG22/.
+
 Official text and techniques: `https://www.w3.org/WAI/WCAG22/Understanding/`. Look there when a case is unclear instead of guessing.
 
 ## Contents
