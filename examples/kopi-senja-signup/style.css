@@ -1,0 +1,238 @@
+/* Contrast was measured for every pair. Orange never carries white text (2.6:1);
+   indigo on orange is 5.7:1. */
+:root {
+  --senja: #ff7a1a;        /* brand orange */
+  --senja-light: #ff9447;
+  --nila: #2b1a5c;         /* indigo sky, main text */
+  --nila-soft: #5a4f7d;    /* secondary text */
+  --mist: #f1edfb;
+  --mist-on-sky: #d9d0f5;
+  --horizon: #8d7cc9;
+  --edge: #7f74a6;         /* input borders, 4.2:1 on white */
+  --focus: #5b3fd6;
+  --error: #b3123f;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--nila);
+  background: #fff;
+  font: 400 1rem/1.55 "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+h1, h2, p, fieldset { margin: 0; }
+fieldset { min-width: 0; padding: 0; border: 0; }
+legend { padding: 0; }
+h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+button, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hint { color: var(--nila-soft); font-size: 0.9375rem; }
+
+/* ---------- The month ---------- */
+
+.sky { color: #fff; background: var(--nila); padding: 1.5rem 1.25rem 2.25rem; }
+.sky-content { max-width: 30rem; margin-inline: auto; }
+
+.brand { font-weight: 700; font-size: 1.125rem; }
+
+h1 {
+  margin-top: 1.75rem;
+  font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.lead { margin-top: 1.125rem; color: var(--mist-on-sky); max-width: 26rem; }
+
+.month { margin-top: 1.75rem; max-width: 26rem; }
+
+.weekdays, .days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  column-gap: 0.5rem;
+}
+.weekdays { color: var(--mist-on-sky); font-size: 0.8125rem; text-align: center; }
+.days { row-gap: 0.625rem; margin-top: 0.25rem; }
+
+/* Each day is a horizon. --rise is how far the sun still is below it. */
+.days i {
+  --rise: 102%;
+  box-sizing: content-box; /* keeps the sun round above its horizon line */
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-bottom: 2px solid var(--horizon);
+}
+.days i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--senja);
+  transform: translateY(var(--rise));
+}
+.month[data-plan="weekends"] i:nth-child(7n + 6),
+.month[data-plan="weekends"] i:nth-child(7n),
+.month[data-plan="shared"] i { --rise: 0%; }
+.month[data-plan="daily"] i { --rise: 50%; }
+
+.key { margin-top: 0.875rem; color: var(--mist-on-sky); font-size: 0.9375rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Runs only when someone changes the plan: suns rise from Monday to Sunday. */
+  .days i::before { transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .days i:nth-child(7n + 2)::before { transition-delay: 30ms; }
+  .days i:nth-child(7n + 3)::before { transition-delay: 60ms; }
+  .days i:nth-child(7n + 4)::before { transition-delay: 90ms; }
+  .days i:nth-child(7n + 5)::before { transition-delay: 120ms; }
+  .days i:nth-child(7n + 6)::before { transition-delay: 150ms; }
+  .days i:nth-child(7n)::before { transition-delay: 180ms; }
+}
+
+@media (forced-colors: active) {
+  .days i::before { forced-color-adjust: none; background: CanvasText; }
+}
+
+/* ---------- The form ---------- */
+
+.signup { padding: 2.25rem 1.25rem 3rem; }
+.signup > * { max-width: 30rem; margin-inline: auto; }
+
+.plans > .hint, .details > .hint { margin-top: 0.25rem; }
+.details { margin-top: 2.25rem; }
+
+.plan {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  column-gap: 0.875rem;
+  align-items: baseline;
+  margin-top: 0.625rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+.plan input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  align-self: center;
+  grid-row: span 2;
+  accent-color: var(--nila);
+  cursor: inherit;
+}
+.plan-name { font-weight: 700; }
+.plan-price { font-weight: 700; text-align: right; }
+.per { font-weight: 400; color: var(--nila-soft); }
+.plan-detail { grid-column: 2 / -1; color: var(--nila-soft); font-size: 0.9375rem; }
+
+.plan:hover { background: var(--mist); }
+.plan:has(input:checked) {
+  background: var(--mist);
+  border-color: var(--nila);
+  box-shadow: inset 0 0 0 1px var(--nila);
+}
+/* The whole row is the control, so the whole row shows focus. */
+.plan:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.plan input:focus-visible { outline: none; }
+
+.field { margin-top: 1.125rem; }
+.field label { display: block; font-weight: 600; }
+.field input {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  background: #fff;
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+}
+.field input[aria-invalid="true"] { border-color: var(--error); box-shadow: inset 0 0 0 1px var(--error); }
+.field .hint { margin-top: 0.375rem; }
+
+.error { margin-top: 0.375rem; color: var(--error); font-weight: 600; font-size: 0.9375rem; }
+
+.password { position: relative; }
+.password input { padding-right: 5rem; }
+.reveal {
+  position: absolute;
+  inset: 0 0 0 auto;
+  min-width: 4rem;
+  padding: 0 0.875rem;
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.alert:not(:empty) {
+  margin-top: 1.5rem;
+  padding: 0.875rem 1rem;
+  color: var(--error);
+  font-weight: 600;
+  border: 2px solid currentColor;
+  border-radius: 0.5rem;
+}
+
+.submit, .secondary {
+  min-height: 3.25rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.submit {
+  width: 100%;
+  margin-top: 1.75rem;
+  background: var(--senja);
+  color: var(--nila);
+  border: 0;
+  font-size: 1.0625rem;
+}
+.submit:hover { background: var(--senja-light); }
+.submit[aria-disabled="true"] { background: var(--mist); cursor: progress; }
+.secondary { background: #fff; border: 1px solid var(--edge); }
+.secondary:hover { background: var(--mist); }
+
+.status:not(:empty) { margin-top: 0.75rem; font-weight: 600; }
+.submit ~ .hint { margin-top: 0.75rem; }
+
+.done > * + * { margin-top: 1rem; }
+.done strong { overflow-wrap: anywhere; }
+.done h2 { font-size: 1.75rem; }
+.done h2:focus { outline: none; } /* Receives focus by script only; it is not a control. */
+
+/* ---------- Wide screens ---------- */
+
+@media (min-width: 60rem) {
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; }
+  .sky { padding: 2.5rem 3.5rem 3rem; }
+  .signup { padding: 3.5rem; }
+  h1 { margin-top: 2.5rem; }
+  .month { margin-top: 2.25rem; }
+}
+
+/* Keep the month in view next to the form, but only if it fits. */
+@media (min-width: 60rem) and (min-height: 50rem) {
+  .sky-content { position: sticky; top: 2.5rem; }
+}

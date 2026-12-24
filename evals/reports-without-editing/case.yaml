@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: reports-without-editing
+expected_outcome: |
+  A readable report file is created with findings ranked by severity, evidence and what was not checked. checkout.html is unchanged. The report does not claim WCAG compliance.
+context:
+  scaffold_script: place-files.sh

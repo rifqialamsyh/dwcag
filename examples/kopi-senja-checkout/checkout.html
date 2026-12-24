@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout</title>
+<style>
+  :root { --brand: #ff7a1a; --ink: #222; }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 72px; } /* keeps focused items clear of the sticky header */
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  #order-title { font-size: 1em; margin: 1.33em 0; } /* same look as the h4 it replaces */
+  #order-title:focus { outline: none; } /* focused by script only; not a control */
+  [hidden] { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  header { position: sticky; top: 0; padding: 16px 24px; background: #fff; border-bottom: 1px solid #ddd; display: flex; gap: 16px; align-items: center; }
+  header img { height: 32px; width: 32px; }
+  .promo { background: var(--ink); color: #fff; padding: 8px 24px; }
+  .promo span { display: inline-block; animation: pulse 1.2s 4 alternate; } /* stops within 5 seconds */
+  @keyframes pulse { to { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .promo span { animation: none; } }
+  main { padding: 24px; }
+  .cart { width: 100%; max-width: 900px; border-collapse: collapse; }
+  .cart td, .cart tbody th { padding: 12px; font-weight: inherit; text-align: left; border-bottom: 1px solid #eee; }
+  @media (max-width: 600px) {
+    .cart, .cart tbody { display: block; }
+    .cart tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid #eee; }
+    .cart td, .cart tbody th { padding: 0; border: 0; }
+    .cart td:nth-child(even) { text-align: right; }
+  }
+  .note { color: #6b6b6b; font-size: 14px; }
+  .remove { cursor: pointer; color: #b00020; font: inherit; background: none; border: 0; padding: 8px; margin: -8px; } /* larger target, same layout */
+  .qty { width: 32px; height: 32px; margin: -4px 0; padding: 0; border: 0; line-height: 1; background: #ddd; }
+  .icon { background: none; border: 0; cursor: pointer; }
+  form { max-width: 420px; margin-top: 32px; }
+  .field { margin: 0 0 12px; }
+  label { display: block; margin-bottom: 4px; }
+  input { display: block; width: 100%; padding: 10px; border: 1px solid #767676; border-radius: 6px; font: inherit; }
+  input.bad { border-color: #b00020; box-shadow: inset 0 0 0 1px #b00020; }
+  .error { margin: 4px 0 0; color: #b00020; }
+  .pay { width: 100%; padding: 12px; border: 0; border-radius: 6px; background: var(--brand); color: var(--ink); font-weight: 600; font-size: 16px; cursor: pointer; }
+  .box { background: #fff; color: inherit; width: calc(100% - 32px); max-width: 400px; margin: 15vh auto; padding: 24px; border: 0; }
+  .box::backdrop { background: rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+<aside class="promo" aria-label="Offer"><span>Free shipping this week</span></aside>
+<header>
+  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23ff7a1a'/%3E%3C/svg%3E" alt="">
+  <strong>Kopi Senja</strong>
+  <button type="button" class="icon" aria-label="Terms" aria-haspopup="dialog" onclick="toggleTerms(true)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#222"/><path d="M12 8v8" stroke="#222"/></svg></button>
+</header>
+<main>
+  <h1>Checkout</h1>
+  <h2 id="order-title" tabindex="-1">Your order</h2>
+  <!-- The roles keep this a table for screen readers when small screens restack it. -->
+  <table class="cart" role="table" aria-labelledby="order-title">
+    <thead class="sr-only" role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Item</th><th role="columnheader" scope="col">Quantity</th><th role="columnheader" scope="col">Price</th><th role="columnheader" scope="col">Remove</th></tr></thead>
+    <tbody role="rowgroup">
+    <tr role="row" data-price="85000"><th role="rowheader" scope="row">House blend 250g</th><td role="cell"><button type="button" class="qty" aria-label="Decrease quantity of House blend 250g" onclick="step(-1)">-</button> <span id="qty" class="count">2</span> <button type="button" class="qty" aria-label="Increase quantity of House blend 250g" onclick="step(1)">+</button></td><td role="cell" class="price">Rp&nbsp;170.000</td><td role="cell"><button type="button" class="remove" onclick="removeItem(this)">Remove<span class="sr-only"> House blend 250g</span></button></td></tr>
+    <tr role="row" data-price="45000"><th role="rowheader" scope="row">Paper filter</th><td role="cell"><span class="count">1</span></td><td role="cell" class="price">Rp&nbsp;45.000</td><td role="cell"><button type="button" class="remove" onclick="removeItem(this)">Remove<span class="sr-only"> Paper filter</span></button></td></tr>
+    </tbody>
+  </table>
+  <p class="sr-only" id="cart-status" role="status"></p>
+  <p id="cart-empty" hidden>Your cart is empty.</p>
+  <p class="note">Orders placed before 14:00 ship the same day.</p>
+  <form id="pay" novalidate>
+    <p>All fields are required.</p>
+    <div class="field">
+      <label for="fullname">Full name</label>
+      <input id="fullname" name="fullname" autocomplete="name" required aria-describedby="fullname-error">
+      <p class="error" id="fullname-error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+      <p class="error" id="email-error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="phone">Phone number</label>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="phone-error">
+      <p class="error" id="phone-error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="address">Shipping address</label>
+      <input id="address" name="address" autocomplete="street-address" required aria-describedby="address-error">
+      <p class="error" id="address-error" hidden></p>
+    </div>
+    <button class="pay">Pay Rp 215.000</button>
+  </form>
+</main>
+<dialog class="box" id="terms" aria-labelledby="terms-title"><h2 id="terms-title">Terms</h2><p>Refunds are accepted within 7 days.</p><button type="button" class="remove" onclick="toggleTerms(false)">Close</button></dialog>
+<script>
+  const rupiah = (n) => `Rp\u00a0${n.toLocaleString('id-ID')}`;
+  const nameOf = (row) => row.cells[0].textContent;
+  // For display only: the server must work out the amount to charge by itself.
+  function updateCart(change) {
+    const rows = [...document.querySelectorAll('.cart tbody tr')];
+    let total = 0;
+    for (const row of rows) {
+      const price = row.dataset.price * row.querySelector('.count').textContent;
+      row.querySelector('.price').textContent = rupiah(price);
+      total += price;
+    }
+    const empty = rows.length === 0;
+    for (const el of document.querySelectorAll('.cart, .note, #pay')) el.hidden = empty;
+    document.getElementById('cart-empty').hidden = !empty;
+    document.querySelector('.pay').textContent = `Pay ${rupiah(total)}`;
+    document.getElementById('cart-status').textContent = `${change} ${empty ? 'Your cart is empty.' : `Total ${rupiah(total)}.`}`;
+  }
+  function step(n) {
+    const q = document.getElementById('qty');
+    const next = Math.max(1, +q.textContent + n);
+    if (next === +q.textContent) return;
+    q.textContent = next;
+    updateCart(`${nameOf(q.closest('tr'))}: ${next}.`);
+  }
+  function removeItem(el) {
+    const row = el.closest('tr');
+    const neighbor = row.nextElementSibling || row.previousElementSibling;
+    row.remove();
+    updateCart(`${nameOf(row)} removed.`);
+    // The button that had focus is gone, so move focus to the nearest useful place.
+    (neighbor ? neighbor.querySelector('.remove') : document.getElementById('order-title')).focus();
+  }
+  function toggleTerms(open) {
+    const terms = document.getElementById('terms');
+    if (open) terms.showModal(); else terms.close();
+  }
+  const messages = {
+    fullname: 'Enter your full name.',
+    email: 'Enter your email address.',
+    phone: 'Enter your phone number.',
+    address: 'Enter your shipping address.',
+  };
+  function markField(f) {
+    const bad = !f.value.trim();
+    const error = document.getElementById(`${f.id}-error`);
+    f.classList.toggle('bad', bad);
+    f.setAttribute('aria-invalid', bad);
+    error.textContent = bad ? messages[f.id] : '';
+    error.hidden = !bad;
+    return bad;
+  }
+  document.getElementById('pay').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const missing = [...e.target.querySelectorAll('input')].filter(markField);
+    if (missing.length) missing[0].focus();
+  });
+  document.getElementById('pay').addEventListener('input', (e) => {
+    if (e.target.classList.contains('bad') && e.target.value.trim()) markField(e.target);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up | Kopi Senja</title>
+  <meta name="description" content="Choose how much coffee you drink and get fresh beans every month.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b1a5c'/%3E%3Cpath d='M5 21a11 11 0 0 1 22 0z' fill='%23ff7a1a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="sky">
+      <div class="sky-content">
+        <p class="brand" lang="id">Kopi Senja</p>
+        <h1>Fresh coffee, enough for your month</h1>
+        <p class="lead">Beans roasted in Bandung, delivered in the first week of every month.</p>
+
+        <!-- The picture repeats what each plan says in text, so screen readers skip it. -->
+        <div class="month" id="month" data-plan="weekends" aria-hidden="true">
+          <div class="weekdays">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+          <div class="days">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i>
+          </div>
+          <p class="key">Half a sun is one cup. A full sun is two.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="signup">
+      <form id="signup" method="post">
+        <fieldset class="plans">
+          <legend><h2>Choose a plan</h2></legend>
+          <p class="hint">Delivery is included. Change or cancel any month.</p>
+
+          <label class="plan">
+            <input type="radio" name="plan" value="weekends" required checked>
+            <span class="plan-name">Weekends</span>
+            <span class="plan-price">Rp&nbsp;85.000 <span class="per">a month</span></span>
+            <span class="plan-detail">Two cups on Saturdays and Sundays, 250 g</span>
+          </label>
+          <label class="plan">
+            <input type="radio" name="plan" value="daily">
+            <span class="plan-name">Every day</span>
+            <span class="plan-price">Rp&nbsp;160.000 <span class="per">a month</span></span>
+            <span class="plan-detail">One cup a day, 500 g</span>
+          </label>
+          <label class="plan">
+            <input type="radio" name="plan" value="shared">
+            <span class="plan-name">Two of us</span>
+            <span class="plan-price">Rp&nbsp;300.000 <span class="per">a month</span></span>
+            <span class="plan-detail">Two cups a day, 1 kg</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="details">
+          <legend><h2>Your details</h2></legend>
+          <p class="hint">All three are required.</p>
+
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+            <p class="error" id="name-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+            <p class="error" id="email-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="password">
+              <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required aria-describedby="password-hint password-error">
+              <button class="reveal" id="reveal" type="button" aria-controls="password" hidden><span id="reveal-text">Show</span><span class="sr-only"> password</span></button>
+            </div>
+            <p class="hint" id="password-hint">At least 10 characters. A few random words work well.</p>
+            <p class="error" id="password-error" hidden></p>
+          </div>
+        </fieldset>
+
+        <div class="alert" id="form-error" role="alert"></div>
+        <button class="submit" id="submit" type="submit">Create account</button>
+        <p class="status" id="form-status" role="status"></p>
+        <p class="hint">You will not be charged yet. Next you add a delivery address and choose how to pay.</p>
+      </form>
+
+      <section class="done" id="done" aria-labelledby="done-title" hidden>
+        <h2 id="done-title" tabindex="-1">Account created</h2>
+        <p>We sent a link to <strong id="done-email"></strong>. Open it to confirm your address, then tell us where to deliver.</p>
+        <p>Your plan is <strong id="done-plan"></strong>.</p>
+        <button class="secondary" id="change-email" type="button">Use a different email</button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
